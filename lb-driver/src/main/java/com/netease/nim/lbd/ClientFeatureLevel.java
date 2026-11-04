@@ -12,18 +12,18 @@ public enum ClientFeatureLevel {
     /**
      * 历史版本，不具备多 az 兜底能力，请求未携带等级字段时按本级处理
      */
-    LEGACY(1, "legacy"),
+    LEVEL_1(1, "level-1"),
 
     /**
      * 支持 az 亲和集合，且具备集合整体不可用时的降级兜底回退能力
      */
-    AZ_FALLBACK(2, "az-fallback"),
+    LEVEL_2(2, "level-2"),
     ;
 
     /**
      * 当前版本实现的能力等级，新增能力时追加枚举并更新这里
      */
-    public static final ClientFeatureLevel CURRENT = AZ_FALLBACK;
+    public static final ClientFeatureLevel CURRENT = LEVEL_2;
 
     private final int level;
     private final String displayName;

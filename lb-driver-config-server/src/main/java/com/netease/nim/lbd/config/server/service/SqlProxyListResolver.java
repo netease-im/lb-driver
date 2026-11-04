@@ -81,7 +81,7 @@ public class SqlProxyListResolver {
      * @param azParam 请求参数 az
      * @param ipParam 请求参数 ip
      * @param clientIps 请求来源 ip 候选列表（按可信度从高到低，如 X-Forwarded-For 首值、RemoteAddr）
-     * @param clientFeatureLevel 客户端能力等级，字段缺失或非法时按 legacy 处理
+     * @param clientFeatureLevel 客户端能力等级，字段缺失或非法时按 level-1 处理
      * @return Result
      */
     public static Result resolve(SchemaConfig schemaConfig, String policyParam, String azParam, String ipParam,
@@ -131,18 +131,18 @@ public class SqlProxyListResolver {
     /**
      * parseClientFeatureLevel
      * @param value 请求参数 clientFeatureLevel
-     * @return 等级，字段缺失或非法时按 legacy 等级处理
+     * @return 等级，字段缺失或非法时按 level-1 等级处理
      */
     public static int parseClientFeatureLevel(String value) {
         String trimmed = trim(value);
         if (trimmed == null) {
-            return ClientFeatureLevel.LEGACY.getLevel();
+            return ClientFeatureLevel.LEVEL_1.getLevel();
         }
         try {
             return Integer.parseInt(trimmed);
         } catch (Exception e) {
-            logger.warn("illegal clientFeatureLevel = {}, treat as legacy", value);
-            return ClientFeatureLevel.LEGACY.getLevel();
+            logger.warn("illegal clientFeatureLevel = {}, treat as level-1", value);
+            return ClientFeatureLevel.LEVEL_1.getLevel();
         }
     }
 

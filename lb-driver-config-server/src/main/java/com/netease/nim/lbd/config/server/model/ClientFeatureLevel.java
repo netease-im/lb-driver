@@ -12,18 +12,18 @@ public enum ClientFeatureLevel {
     /**
      * 历史版本：不具备多 az 兜底能力，请求未携带等级字段时按本级处理
      */
-    LEGACY(1, "legacy"),
+    LEVEL_1(1, "level-1"),
 
     /**
      * 支持 az 亲和集合，且具备集合整体不可用时的降级兜底能力
      */
-    AZ_FALLBACK(2, "az-fallback"),
+    LEVEL_2(2, "level-2"),
     ;
 
     /**
      * 下发可用区集合所需的最低能力等级，是协议常量，不提供配置开关
      */
-    public static final int MIN_LEVEL_FOR_AZ = AZ_FALLBACK.level;
+    public static final int MIN_LEVEL_FOR_AZ = LEVEL_2.level;
 
     private final int level;
     private final String displayName;

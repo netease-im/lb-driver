@@ -4,7 +4,7 @@
 * remote 模式支持多可用区（AZ）感知：新增 URL 参数 `az`（本机可用区，可选，不配置即由服务端按上报的 `ip` 自动识别，属正常用法）、`ip`（本机 IP，可选，显式覆盖自动解析结果）、`azRefreshIntervalSeconds`（默认30s）、`recoverCheckCount`（默认2）
 * driver 始终上报本机 `ip`（显式配置优先，否则取连接 config-server 的 socket 本地地址解析一次并缓存，解析失败则该次不发送并由服务端按请求来源 IP 兜底，解析按 `azRefreshIntervalSeconds` 退避重试），不把「是否上报 `ip`」与「是否配置 `az`」绑定：`az` 缺省正是自动识别可用区的场景，此时靠请求来源 IP 推断在 nginx/nlb 之后不可靠
 * `az` 与 `ip` 支持用系统属性 `-Dlbd.az` / `-Dlbd.ip` 覆盖，优先级高于 url 上的同名参数：这两个值属于「部署环境」属性，同一份 url 常被一批机器共用（容器镜像、共享配置），只有 `-D` 才能按机器覆盖。取值留空等价于「不配置」（可在共享 url 已配置时给个别机器清掉）；与 url 参数一样拒绝含控制字符的取值，避免伪造日志行
-* 请求config-server时恒定携带客户端能力等级 `clientFeatureLevel`（当前 `2`）与 `clientVersion`（仅用于config-server侧日志观测）。等级为单调递增整数，服务端只做整数比较，避免版本串比较踩坑；driver 侧用 `ClientFeatureLevel` 枚举把等级映射成日志可读名（`1` → `legacy`、`2` → `az-fallback`）
+* 请求config-server时恒定携带客户端能力等级 `clientFeatureLevel`（当前 `2`）与 `clientVersion`（仅用于config-server侧日志观测）。等级为单调递增整数，服务端只做整数比较，避免版本串比较踩坑；driver 侧用 `ClientFeatureLevel` 枚举把等级映射成日志可读名（`1` → `level-1`、`2` → `level-2`）
 * 支持config-server响应新增的 `policy` 字段（本次响应实际依据的下发策略）：命中可用区为 `az`，未命中或未启用为 `default`。driver 只把「非空且不等于 `default`」的 `policy` 视为亲和能力声明并据此启用降级兜底，因此config-server未启用 AZ（返回 `default` 或不返回该字段）时 driver 不产生任何降级行为与噪音日志，新增下发模式时也无需再改 driver 判据；`304` 响应沿用上一次该变体的列表与 `policy`
 * 本可用区集合全部不可达时自动降级：立即用 `policy=default` 请求一次默认（兜底）集合并用它承接新连接。降级采用边沿触发（状态位），`syncCreating` 这类高频路径不会重复发起兜底请求；运行期该次兜底拉取交给刷新线程异步执行，触发降级的业务线程不会被 config-server 的 connect/read 超时拖慢。该异步拉取按「同一时刻只保留一次在飞」去重：兜底集合生效前 az 可达性抖动会连续产生降级边沿，不去重会在单线程刷新器上排队多次拉取，各自占住锁到超时
 * `SqlProxyProvider.onReachabilityCheck` 增加 `startup` 参数，把「启动轮允许阻塞、运行轮不得阻塞」写进 SPI 契约：`startup=true` 时由启动线程调用，provider 可直接同步收敛（启动成功与否取决于该轮回调返回时是否有可用节点）；`startup=false` 时可能跑在业务线程（`getConnection` → `syncCreating`）上，只能异步收敛并在下一轮回调下发
