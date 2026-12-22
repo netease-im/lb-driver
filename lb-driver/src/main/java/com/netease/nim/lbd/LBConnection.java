@@ -103,12 +103,19 @@ public class LBConnection implements Connection {
                     }
                     try {
                         closeStatements();
-                    } catch (SQLException e) {
+                    } catch (SQLException | RuntimeException e) {
+                        if (e != sqlEx) {
+                            sqlEx.addSuppressed(e);
+                        }
                         logger.error("close statements error", e);
-                    }
-                    if (realConnection != null) {
-                        connectionManager.returnConnection(realConnection);
-                        realConnection = null;
+                    } finally {
+                        //连接池看到 isClosed() 为 true 后可能跳过 close()，致命异常必须主动注销逻辑连接。
+                        try {
+                            unregisterLogicalConnection();
+                        } catch (RuntimeException e) {
+                            sqlEx.addSuppressed(e);
+                            logger.error("close broken connection error", e);
+                        }
                     }
                 }
             }
@@ -412,6 +419,19 @@ public class LBConnection implements Connection {
         }
     }
 
+    private synchronized void unregisterLogicalConnection() {
+        if (isClosed) {
+            return;
+        }
+        try {
+            connectionManager.unregisterLogicalConnection(this);
+        } finally {
+            //注销时即使物理关闭失败，计数也已经扣除；后续 close() 不得再次注销。
+            realConnection = null;
+            isClosed = true;
+        }
+    }
+
     @Override
     public void close() throws SQLException {
         if (isClosed) {
@@ -438,9 +458,7 @@ public class LBConnection implements Connection {
                 realConnection.markUnhealthy();
             }
             setTransactionBegun(false);
-            connectionManager.unregisterLogicalConnection(this);
-            realConnection = null;
-            isClosed = true;
+            unregisterLogicalConnection();
         }
         if (sqlEx != null) {
             throw sqlEx;
@@ -449,10 +467,7 @@ public class LBConnection implements Connection {
 
     @Override
     public boolean isClosed() throws SQLException {
-        // A logically broken connection (after a fatal SQL error) is unusable and is
-        // rejected by checkStatus(); report it as closed so callers / pools observe a
-        // state consistent with the actual (unusable) connection. JDBC allows isClosed()
-        // to return true after fatal errors; this is not a liveness probe.
+        //致命异常路径主动完成逻辑注销，避免调用方看到已关闭后跳过必要的清理。
         return isClosed || isBroken;
     }
 
