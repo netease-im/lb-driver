@@ -1,3 +1,11 @@
+# 1.0.2（未发布）
+### 修复
+* 修复 fatal 异常后部分连接池根据 `isClosed()` 跳过关闭而造成逻辑计数残留、物理连接累积的问题（[#9](https://github.com/netease-im/lb-driver/issues/9)）
+* 保留 1.0.1 的失效连接保护，通过幂等注销避免异常清理和重复关闭时重复扣减计数
+
+### 文档与验证
+* 补充 Druid、HikariCP、DBCP 1/2、C3P0、Tomcat JDBC Pool 的版本影响及独立复现程序；具体范围和限制见 [连接池兼容性](doc/fatal_error.md)
+
 
 # 1.0.1（2026/08/13）
 ### 新增
