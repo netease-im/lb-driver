@@ -77,3 +77,9 @@ A nonzero exit means execution failed, fault coverage was incomplete, a post-fat
 - The fixture waits up to two seconds for asynchronous closes, then invokes 30 rebalancer ticks. This accelerates lifecycle checks and does not describe production connection growth speed.
 - C3P0 0.9.2.1 default validation uses metadata unsupported by lb-driver in this configuration. SQL-based checks complete; its default-validation failure must be assessed separately from #9.
 - Real proxy restart/recovery timing, long-duration resources, contention/performance and application transaction retries remain outside these tests.
+
+## 1.0.2 lifecycle regression / 1.0.2 生命周期回归
+
+See [lifecycle_regression.md](lifecycle_regression.md) for live node expansion/shrink, disconnect/socket-timeout injection, Druid business SQL recovery, physical resource assertions, and commands for replaying the shared tests against a local Git ref. This branch contains no AZ-specific regression tests.
+
+本分支单独移植了 10 项通用回归，不引入多 AZ 生产功能或专属测试。范围、结果与复跑命令见 [生命周期回归](lifecycle_regression.md)。

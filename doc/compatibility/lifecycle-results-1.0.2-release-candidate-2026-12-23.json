@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-23",
+  "version": "1.0.2",
+  "sourceRepository": "github/netease-im/lb-driver",
+  "branch": "1.0.2",
+  "baseCommit": "04401da2ddd958dd3a2665db04c28c151655882b",
+  "candidate": "user-staged 1.0.2 release metadata plus unstaged shared test/doc additions",
+  "userStagingSha256": "ffa6287243fc5432f4df392a4004b78fe8a2aa85a9bc5c42dbcd0c5622e84294",
+  "sharedTestSha256": {
+    "lb-driver/src/test/java/com/netease/nim/lbd/RemoteConnectionLifecycleTest.java": "5965fc2c184ef015571e0cb933de1a728fab6b60e99a0f1899534f01559b91ef",
+    "lb-driver/src/test/java/com/netease/nim/lbd/TrackingJdbcDriver.java": "e6bbc6d403e5d71c15a4674ea4d229ae1ef16196bd7d11af007464227318a59a",
+    "lb-driver/src/test/java/com/netease/nim/lbd/test/MockConfigServer.java": "85f43541a1c55bcae3307ffc2bced7597c64b12aaf71bd60d4482c39150f17bf",
+    "lb-driver-druid/src/test/java/com/netease/nim/lbd/LBConnectionLifecycleTest.java": "95d1db9927cf5d2ed96893e9b4d22b55fa45fe6e100444b1a2d6b88b4849d256"
+  },
+  "java8": {
+    "command": [
+      "mvnJDK8",
+      "-pl",
+      "lb-driver,lb-driver-druid",
+      "-am",
+      "test",
+      "-q"
+    ],
+    "exitCode": 0,
+    "totals": {
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "name": "com.netease.nim.lbd.ConnectionManagerDuplicateProxyTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.RealConnectionCreationTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.RemoteConnectionLifecycleTest",
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.test.AutoAdjustQueueTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.test.LBDriverUrlTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.LBConnectionLifecycleTest",
+        "tests": "14",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    ]
+  },
+  "releaseProfile": {
+    "command": [
+      "mvnJDK21",
+      "-Prelease",
+      "-Dgpg.skip=true",
+      "clean",
+      "verify"
+    ],
+    "exitCode": 0,
+    "totals": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "name": "com.netease.nim.lbd.ConnectionManagerDuplicateProxyTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.RealConnectionCreationTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.RemoteConnectionLifecycleTest",
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.test.AutoAdjustQueueTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.test.LBDriverUrlTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.config.server.controller.ConfigProxyDeduplicationTest",
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.netease.nim.lbd.LBConnectionLifecycleTest",
+        "tests": "14",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    ]
+  },
+  "checks": [
+    "shared tests match main exactly",
+    "no AZ-specific tests or production Java/resources added",
+    "user staging unchanged",
+    "core class major=52; no JUnit/Druid/test classes bundled"
+  ],
+  "limits": [
+    "GPG signing and publication not performed",
+    "JDBC failures simulated; no real proxy kill -9 or network DROP",
+    "no soak/load tests or rerun of historical 280-combination pool matrix"
+  ]
+}

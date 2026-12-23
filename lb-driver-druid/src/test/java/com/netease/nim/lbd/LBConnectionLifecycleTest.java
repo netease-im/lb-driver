@@ -6,6 +6,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.io.EOFException;
+import java.net.SocketTimeoutException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -14,11 +16,13 @@ import java.sql.Driver;
 import java.sql.DriverPropertyInfo;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLTimeoutException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 
 import static org.junit.Assert.*;
@@ -29,6 +33,7 @@ import static org.junit.Assert.*;
 public class LBConnectionLifecycleTest {
 
     private static final String VALIDATION_SQL = "select 1";
+    private static final String BUSINESS_SQL = "select business_value from regression_table";
     private final SQLException fatalError = new SQLException("injected connection failure", "08S01");
     private final List<LBConnection> connections = new ArrayList<>();
     private Driver previousDriver;
@@ -223,6 +228,104 @@ public class LBConnectionLifecycleTest {
         assertEmptyManager();
     }
 
+    @Test
+    public void druidBusinessSqlRecoversFromProxyDisconnectWithoutLeak() throws Exception {
+        assertDruidBusinessFatalRecovery(new SQLException("Communications link failure", "08S01",
+                new EOFException("injected proxy exit")));
+    }
+
+    @Test
+    public void druidBusinessSqlRecoversFromPacketLossSocketTimeoutWithoutLeak() throws Exception {
+        assertDruidBusinessFatalRecovery(new SQLException("socket read timed out", "HY000",
+                new SocketTimeoutException("injected packet loss")));
+    }
+
+    @Test
+    public void druidBusinessSqlRecoversFromOceanBaseFatalErrorWithoutLeak() throws Exception {
+        assertDruidBusinessFatalRecovery(new SQLException("NO ALIVE DATASOURCE", "HY000", -8001));
+    }
+
+    @Test
+    public void statementTimeoutWithoutConnectionFailureKeepsDruidConnectionUsable() throws Exception {
+        initDataSource(1, true);
+        SQLException timeout = new SQLTimeoutException("statement execution exceeded limit", "HYT00");
+        try (Connection connection = dataSource.getConnection();
+             Statement statement = connection.createStatement()) {
+            physicalDriver.businessFailure = timeout;
+            try {
+                statement.executeQuery(BUSINESS_SQL);
+                fail("statement must report its execution timeout");
+            } catch (SQLException actual) {
+                assertSame(timeout, actual);
+            } finally {
+                physicalDriver.businessFailure = null;
+            }
+            assertFalse(connection.isClosed());
+            assertEquals(1, manager.stats().getLogicalCount());
+            try (ResultSet result = statement.executeQuery(BUSINESS_SQL)) {
+                assertTrue(result.next());
+            }
+        }
+        dataSource.close();
+        assertEmptyManager();
+    }
+
+    private void assertDruidBusinessFatalRecovery(SQLException failure) throws Exception {
+        initDataSource(1, true);
+        for (int round = 0; round < 20; round++) {
+            try (Connection broken = dataSource.getConnection();
+                 Connection healthy = dataSource.getConnection();
+                 Statement statement = broken.createStatement()) {
+                broken.setAutoCommit(false);
+                try (ResultSet beforeFailure = statement.executeQuery(BUSINESS_SQL)) {
+                    assertTrue(beforeFailure.next());
+                }
+                physicalDriver.businessFailure = failure;
+                try {
+                    statement.executeQuery(BUSINESS_SQL);
+                    fail("business SQL must observe the injected fatal failure");
+                } catch (SQLException actual) {
+                    assertSame(failure, actual);
+                } finally {
+                    physicalDriver.businessFailure = null;
+                }
+                assertEquals("fatal unregisters only the affected logical connection", 1,
+                        manager.stats().getLogicalCount());
+                assertThrows(SQLException.class, () -> broken.commit());
+                broken.close();
+                broken.close();
+                assertEquals("repeated cleanup must not decrement twice", 1, manager.stats().getLogicalCount());
+                try (Statement healthyStatement = healthy.createStatement();
+                     ResultSet result = healthyStatement.executeQuery(BUSINESS_SQL)) {
+                    assertTrue(result.next());
+                }
+            }
+            try (Connection recovered = dataSource.getConnection();
+                 Statement statement = recovered.createStatement();
+                 ResultSet result = statement.executeQuery(BUSINESS_SQL)) {
+                assertTrue(result.next());
+            }
+            LbdStats snapshot = manager.stats();
+            assertEquals("all leases returned", 0, dataSource.getActiveCount());
+            assertEquals("no orphan logical registration", dataSource.getPoolingCount(), snapshot.getLogicalCount());
+            // Druid 1.2.28 may cache a validation Statement in DruidStatementConnection.
+            // It can legitimately pin a physical connection while the logical connection remains pooled.
+            assertTrue(snapshot.getUsingCount() <= snapshot.getLogicalCount());
+            int nodeTotal = 0;
+            int nodeUsing = 0;
+            for (LbdStats.SqlProxyStats node : snapshot.getStatsList()) {
+                nodeTotal += node.getIdle() + node.getUsing();
+                nodeUsing += node.getUsing();
+            }
+            assertEquals(snapshot.getTotalCount(), nodeTotal);
+            assertEquals(snapshot.getUsingCount(), nodeUsing);
+            assertEquals("every open physical connection has a pool owner or is a probe",
+                    snapshot.getTotalCount() + 3, physicalDriver.opened.get() - physicalDriver.closed.get());
+        }
+        dataSource.close();
+        assertEmptyManager();
+    }
+
     private LBConnection newConnection() throws SQLException {
         LBConnection connection = new LBConnection(manager, url);
         connections.add(connection);
@@ -249,7 +352,7 @@ public class LBConnectionLifecycleTest {
         }
         assertEquals("physical count", 0, manager.stats().getTotalCount());
         // Three dedicated health-check connections are outside the business pool counters.
-        assertEquals("open physical connections", 3, physicalDriver.opened - physicalDriver.closed);
+        assertEquals("open physical connections", 3, physicalDriver.opened.get() - physicalDriver.closed.get());
     }
 
     private void rebalance() throws Exception {
@@ -283,13 +386,14 @@ public class LBConnectionLifecycleTest {
         private boolean statementCloseFailure;
         private boolean connectionCloseFailure;
         private boolean rollbackFailure;
-        private int opened;
-        private int closed;
+        private final AtomicInteger opened = new AtomicInteger();
+        private final AtomicInteger closed = new AtomicInteger();
+        private volatile SQLException businessFailure;
         private int rollbacks;
 
         @Override
         public Connection connect(String ignoredUrl, Properties ignoredInfo) throws SQLException {
-            opened++;
+            opened.incrementAndGet();
             AtomicBoolean connectionClosed = new AtomicBoolean();
             AtomicBoolean autoCommit = new AtomicBoolean(true);
             return (Connection) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Connection.class},
@@ -312,7 +416,7 @@ public class LBConnectionLifecycleTest {
                                 return connectionClosed.get();
                             case "close":
                                 if (connectionClosed.compareAndSet(false, true)) {
-                                    closed++;
+                                    closed.incrementAndGet();
                                 }
                                 if (connectionCloseFailure) {
                                     throw new SQLException("injected physical close failure");
@@ -328,6 +432,9 @@ public class LBConnectionLifecycleTest {
             return (Statement) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Statement.class},
                     (proxy, method, args) -> {
                         if ("executeQuery".equals(method.getName())) {
+                            if (BUSINESS_SQL.equals(args[0]) && businessFailure != null) {
+                                throw businessFailure;
+                            }
                             if (VALIDATION_SQL.equals(args[0])) {
                                 if (queryFailure != null) {
                                     throw queryFailure;

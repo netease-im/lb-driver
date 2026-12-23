@@ -1,4 +1,4 @@
-# 1.0.2（未发布）
+# 1.0.2（2026/12/23）
 ### 修复
 * 修复 fatal 异常后部分连接池根据 `isClosed()` 跳过关闭而造成逻辑计数残留、物理连接累积的问题（[#9](https://github.com/netease-im/lb-driver/issues/9)）
 * 保留 1.0.1 的失效连接保护，通过幂等注销避免异常清理和重复关闭时重复扣减计数
@@ -6,6 +6,7 @@
 * 对 driver 初始化/新增节点及 config-server 配置解析/响应中的重复 proxy 地址去重，避免孤立连接池和物理连接泄漏；保留现有 MD5 算法与缓存判断，无重复列表摘要不变，旧的含重复项摘要会刷新一次（[#11](https://github.com/netease-im/lb-driver/issues/11)）
 
 ### 文档与验证
+* 补充 10 项通用生命周期回归，覆盖运行中扩缩容、配置异常恢复、模拟 proxy 宕机/Socket 超时与 Druid 业务 fatal 清理；核对业务恢复、连接计数和实际物理句柄关闭，不引入多 AZ 功能；见 [回归说明](doc/compatibility/lifecycle_regression.md)
 * 补充 Druid、HikariCP、DBCP 1/2、C3P0、Tomcat JDBC Pool 的版本影响及独立复现程序；具体范围和限制见 [连接池兼容性](doc/fatal_error.md)
 
 
