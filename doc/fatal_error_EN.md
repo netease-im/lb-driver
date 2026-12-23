@@ -2,7 +2,7 @@
 
 English | [简体中文](fatal_error.md)
 
-This document separates the broken-connection behavior in `1.0.0`, its fixes in `1.0.1`, and the missed logical unregistration reported in [#9](https://github.com/netease-im/lb-driver/issues/9). The current fix is commit `fc6c047` on branch `1.0.2`. Here, `1.0.2-SNAPSHOT` means a build containing that fix, not an announced final release.
+This document separates the broken-connection behavior in `1.0.0`, its fixes in `1.0.1`, and the missed logical unregistration reported in [#9](https://github.com/netease-im/lb-driver/issues/9). Version `1.0.2` includes the fix introduced by `fc6c047`. Historical compatibility results from 2026-12-22 retain the actual tested build identifier, `1.0.2-SNAPSHOT@fc6c047`, for traceability. See [lifecycle regression](compatibility/lifecycle_regression.md) for the current `1.0.2` release-candidate build and its 39 passing tests.
 
 ## 1. Version guidance
 
@@ -10,7 +10,7 @@ This document separates the broken-connection behavior in `1.0.0`, its fixes in 
 | --- | --- | --- |
 | `1.0.0` | No broken state; some subsequent operations can return successfully | `commit()` can silently do nothing; later SQL can acquire another physical connection in the old transaction context; `isValid()` always returns false; close cleanup is not robust |
 | `1.0.1` | Marks the connection broken; rejects subsequent commits and SQL; reports closed and invalid | A pool can skip `close()` because `isClosed()` returns true, leaving the logical count registered: #9 |
-| `1.0.2-SNAPSHOT` containing `fc6c047` | Keeps broken-connection protection and proactively unregisters the connection | No #9 residual counts in the completed isolated checks below; deployment-specific integration testing is still needed |
+| `1.0.2`, including the `fc6c047` fix | Keeps broken-connection protection and proactively unregisters the connection | No #9 residual counts in the completed isolated checks below; deployment-specific integration testing is still needed |
 
 **A blanket downgrade to `1.0.0` is not a suitable cross-pool recommendation.** The protections introduced in `1.0.1` remain necessary. The fix preserves them and corrects cleanup timing.
 

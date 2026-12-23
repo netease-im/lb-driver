@@ -10,9 +10,13 @@ These are standalone documentation fixtures. They do not add pool dependencies t
 
 The preceding 15-version Druid comparison is recorded separately in [druid-results-2026-12-22.json](druid-results-2026-12-22.json): 90 combinations, fixed at lb-driver 1.0.1, three failure paths and two sorter configurations. That earlier probe injected 20 failures and used 30 balance ticks per case; it did not run the seven-scenario cross-pool matrix.
 
-The cross-pool records distinguish:
+The current release version is `1.0.2`; its release-candidate verification is documented in [lifecycle_regression.md](lifecycle_regression.md). The historical JSON files retain their original `1.0.2-SNAPSHOT@fc6c047` build identifiers; that matrix was not rerun against the final-version candidate.
 
-- `driver`: published `1.0.1` or the fixed `1.0.2-SNAPSHOT` build.
+当前版本为 `1.0.2`，发布候选验证见 [生命周期回归](lifecycle_regression.md)。历史 JSON 保留实际测试的 `1.0.2-SNAPSHOT@fc6c047` 标识；不将历史矩阵改写为正式版本的验证结果。
+
+The historical cross-pool records distinguish:
+
+- `driver`: the published `1.0.1` artifact or the historical `1.0.2-SNAPSHOT@fc6c047` fix build.
 - `validation=sql`: explicit validation SQL. `validation=default`: no explicit test SQL; this is not a claim that every pool uses JDBC4 `isValid()`.
 - `scenario=business`: 20 business failures; `error=08` uses SQLState `08S01`, while `error=ob` uses `HY000`, code `-8001`, and `NO ALIVE DATASOURCE`. Subsequent commits must be rejected.
 - `scenario=borrow`: 20 SQL validation failures followed by 20 successful business queries.
