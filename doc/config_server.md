@@ -137,3 +137,11 @@ upstream xxx-lbd-config-server {
     keepalive 64;
 }
 ```
+
+### 重复节点与 MD5 兼容性（1.0.2）
+
+config-server 解析配置时会去掉 trim 后完全相同的 proxy 地址，保留首次出现顺序；响应处也会去重，覆盖自定义 ConfigService。driver 在初始化和新增节点时按 host、整数 port 去重，避免旧 config-server 或自定义 provider 的重复地址产生孤立连接池。driver 侧去重不改变远端摘要处理。
+
+响应仍按节点地址排序、序列化为 JSON 后计算 MD5，MD5 算法和 1 秒缓存规则均保持不变。无重复列表的摘要与旧版一致；顺序或重复次数变化不改变去重列表摘要，真实节点增删仍会改变摘要。旧客户端若持有包含重复项的摘要，会收到一次 code=200 的去重列表和新摘要，之后正常返回 code=304。响应 data 与 md5 始终对应同一份排序后的去重列表。
+
+仅升级 driver 即可防御本次孤立池问题；升级 config-server 可同时阻止重复地址下发。此修改不合并 DNS 别名、不同主机名或不同端口字符串。

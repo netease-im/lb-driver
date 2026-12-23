@@ -137,3 +137,11 @@ upstream xxx-lbd-config-server {
     keepalive 64;
 }
 ```
+
+### Duplicate proxies and MD5 compatibility (1.0.2)
+
+Config parsing removes identical proxy strings after trimming and preserves first occurrence order. Responses also deduplicate addresses, covering custom ConfigService implementations. The driver deduplicates initialization and addition lists by host and integer port, preventing orphan pools even with older config servers or custom providers. Driver deduplication does not alter remote digest handling.
+
+Responses still sort addresses, serialize the list as JSON, and compute MD5. The MD5 algorithm and one-second cache rules remain unchanged. Previously unique lists retain their digest. Reordering or changing duplicate multiplicity does not change the deduplicated list digest; actual node additions/removals still do. A legacy client holding a digest that included duplicates receives one code=200 refresh with the deduplicated list and new digest, followed by normal code=304 responses. Response data and md5 refer to the same sorted, deduplicated list.
+
+Upgrading only the driver prevents this orphan-pool defect; upgrading config-server also prevents duplicate addresses from being returned. DNS aliases, different host names, and different port strings are not merged by config-server.

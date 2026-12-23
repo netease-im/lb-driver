@@ -70,7 +70,7 @@ public class ConfigApiController implements InitializingBean {
             return not_modify;
         }
         //
-        List<String> sqlProxyLists = new ArrayList<>(schemaConfig.getProxyList());
+        List<String> sqlProxyLists = new ArrayList<>(new LinkedHashSet<>(schemaConfig.getProxyList()));
         Collections.sort(sqlProxyLists);
         String newMd5 = MD5Util.md5(JSONObject.toJSONString(sqlProxyLists));
         md5CacheMap.put(schema, newMd5);

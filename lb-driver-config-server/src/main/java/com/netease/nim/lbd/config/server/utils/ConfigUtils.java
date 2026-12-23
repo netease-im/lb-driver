@@ -49,13 +49,14 @@ public class ConfigUtils {
         }
 
         JSONArray proxyJson = json.getJSONArray("proxy");
-        List<String> proxyList = new ArrayList<>();
+        Set<String> proxySet = new LinkedHashSet<>();
         for (Object object : proxyJson) {
             String proxy = object.toString().trim();
-            checkProxy(schema, proxy);
-            proxyList.add(proxy);
+            if (proxySet.add(proxy)) {
+                checkProxy(schema, proxy);
+            }
         }
-        if (proxyList.isEmpty()) {
+        if (proxySet.isEmpty()) {
             throw new IllegalArgumentException("proxy list is empty, schema = " + schema);
         }
 
@@ -63,7 +64,7 @@ public class ConfigUtils {
         schemaConfig.setSchema(schema);
         schemaConfig.setAuthEnable(authEnable);
         schemaConfig.setApiKeys(apiKeys);
-        schemaConfig.setProxyList(proxyList);
+        schemaConfig.setProxyList(new ArrayList<>(proxySet));
         return schemaConfig;
     }
 
