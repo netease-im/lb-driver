@@ -3,6 +3,7 @@
 * 修复 fatal 异常后部分连接池根据 `isClosed()` 跳过关闭而造成逻辑计数残留、物理连接累积的问题（[#9](https://github.com/netease-im/lb-driver/issues/9)）
 * 保留 1.0.1 的失效连接保护，通过幂等注销避免异常清理和重复关闭时重复扣减计数
 * 建连线程取得已有对象锁后再次检查关闭和健康状态，避免等待期间已关闭或建连失败的对象再次创建物理连接；不扩大现有持锁范围（[#10](https://github.com/netease-im/lb-driver/issues/10)）
+* 对 driver 初始化/新增节点及 config-server 配置解析/响应中的重复 proxy 地址去重，避免孤立连接池和物理连接泄漏；保留现有 MD5 算法与缓存判断，无重复列表摘要不变，旧的含重复项摘要会刷新一次（[#11](https://github.com/netease-im/lb-driver/issues/11)）
 
 ### 文档与验证
 * 补充 Druid、HikariCP、DBCP 1/2、C3P0、Tomcat JDBC Pool 的版本影响及独立复现程序；具体范围和限制见 [连接池兼容性](doc/fatal_error.md)
