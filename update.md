@@ -1,5 +1,8 @@
-
 # 1.1.0-SNAPSHOT（2026/10/15）
+### 修复
+* 合并 1.0.2 的连接生命周期修复：fatal 后幂等注销（[#9](https://github.com/netease-im/lb-driver/issues/9)）、关闭与建连竞态（[#10](https://github.com/netease-im/lb-driver/issues/10)）、重复 proxy 孤立池（[#11](https://github.com/netease-im/lb-driver/issues/11)）
+* 将去重同步到多 AZ 响应解析器及远端列表解析，覆盖本 AZ、默认兜底、恢复及旧客户端路径；保留 main 包含 policy/az/data 的摘要与实时比较规则，driver 原样保留服务端摘要
+
 ### 新增
 * remote 模式支持多可用区（AZ）感知：新增 URL 参数 `az`（本机可用区，可选，不配置即由服务端按上报的 `ip` 自动识别，属正常用法）、`ip`（本机 IP，可选，显式覆盖自动解析结果）、`azRefreshIntervalSeconds`（默认30s）、`recoverCheckCount`（默认2）
 * driver 始终上报本机 `ip`（显式配置优先，否则取连接 config-server 的 socket 本地地址解析一次并缓存，解析失败则该次不发送并由服务端按请求来源 IP 兜底，解析按 `azRefreshIntervalSeconds` 退避重试），不把「是否上报 `ip`」与「是否配置 `az`」绑定：`az` 缺省正是自动识别可用区的场景，此时靠请求来源 IP 推断在 nginx/nlb 之后不可靠
@@ -32,6 +35,17 @@
 * 探测线程池改为「有界队列 + `CallerRunsPolicy`」：池满时由提交线程直接执行探测，既保持并发又不会让任务堵在队列里等到超时被误判成「不可达」（无界队列下该策略永远不触发）；确实没在等待预算内回收的节点只打「结论未知」日志，不会被报成 `not reachable`
 * `/monitor` 的 `schemaInfo` 增加 `policy`、`azSize` 字段，并新增 `azProxyDetail` 展示各可用区节点的可达性；`reachable` 取值为 `1` 可达、`0` 明确连不通、`-1` 探测未在等待预算内完成（结论未知，不要当成不可达）
 * 新增单测覆盖配置解析与校验、可用区匹配优先级与响应摘要（`lb-driver-config-server` 模块 36 个用例）
+
+# 1.0.2（未发布）
+### 修复
+* 修复 fatal 异常后部分连接池根据 `isClosed()` 跳过关闭而造成逻辑计数残留、物理连接累积的问题（[#9](https://github.com/netease-im/lb-driver/issues/9)）
+* 保留 1.0.1 的失效连接保护，通过幂等注销避免异常清理和重复关闭时重复扣减计数
+* 建连线程取得已有对象锁后再次检查关闭和健康状态，避免等待期间已关闭或建连失败的对象再次创建物理连接；不扩大现有持锁范围（[#10](https://github.com/netease-im/lb-driver/issues/10)）
+* 对 driver 初始化/新增节点及 config-server 配置解析/响应中的重复 proxy 地址去重，避免孤立连接池和物理连接泄漏；保留现有 MD5 算法与缓存判断，无重复列表摘要不变，旧的含重复项摘要会刷新一次（[#11](https://github.com/netease-im/lb-driver/issues/11)）
+
+### 文档与验证
+* 补充 Druid、HikariCP、DBCP 1/2、C3P0、Tomcat JDBC Pool 的版本影响及独立复现程序；具体范围和限制见 [连接池兼容性](doc/fatal_error.md)
+
 
 # 1.0.1（2026/08/13）
 ### 新增

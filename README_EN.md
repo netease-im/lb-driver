@@ -95,6 +95,10 @@ jdbc:mysql:lb:remote://config-server.xxx.com:8080/mydatabase?connectTimeout=5000
 For config-server deployment configuration, see [config_server](doc/config_server_EN.md).
 
 
+## Connection-Pool Compatibility
+
+The fatal-connection protections introduced in `1.0.1` remain necessary, but some Druid and DBCP 2 versions expose a missed logical unregistration ([#9](https://github.com/netease-im/lb-driver/issues/9)). The fix is on branch `1.0.2`. See [Fatal errors and pool compatibility](doc/fatal_error_EN.md) for tested versions, validation settings and cross-pool results.
+
 ## Test Cases
 
 See [test_case](doc/test_case_EN.md).

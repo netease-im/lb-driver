@@ -45,6 +45,24 @@ public class RemoteSqlProxyProviderTest {
         configServer.stop();
     }
 
+    @Test
+    public void testDuplicateAddressesAcrossAffinityFallbackAndRecovery() throws Exception {
+        configServer.setAffinityList(AZ_HOST_PORT, AZ_HOST_PORT);
+        configServer.setFallbackList(FALLBACK_HOST_PORT, FALLBACK_HOST_PORT, AZ_HOST_PORT);
+        RemoteSqlProxyProvider provider = new RemoteSqlProxyProvider(url("?az=az1&recoverCheckCount=1"));
+        Assert.assertEquals(Collections.singletonList(proxy(AZ_HOST_PORT)), provider.load());
+
+        //启动轮同步收敛，验证兜底列表自身重复及与本 AZ 重叠时的并集。
+        provider.onReachabilityCheck(Collections.emptyList(), true);
+        List<SqlProxy> degraded = provider.load();
+        Assert.assertEquals(2, degraded.size());
+        Assert.assertEquals(set(proxy(AZ_HOST_PORT), proxy(FALLBACK_HOST_PORT)), set(degraded));
+
+        provider.onReachabilityCheck(Collections.singletonList(proxy(AZ_HOST_PORT)), false);
+        awaitDesired(provider, set(proxy(AZ_HOST_PORT)));
+        Assert.assertEquals(Collections.singletonList(proxy(AZ_HOST_PORT)), provider.load());
+    }
+
     private LBDriverUrl url(String params) throws SQLException {
         String url = "jdbc:mysql:lb:remote://127.0.0.1:" + configServer.getPort() + "/mydatabase" + params;
         return LBDriverUrlParser.parseUrl(url, new Properties());

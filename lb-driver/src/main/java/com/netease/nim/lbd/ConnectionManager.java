@@ -67,7 +67,8 @@ public class ConnectionManager {
         }
         lock.lock();
         try {
-            for (SqlProxy sqlProxy : list) {
+            // A duplicate must not replace a pool that is already registered in the queues.
+            for (SqlProxy sqlProxy : new LinkedHashSet<>(list)) {
                 SqlProxyConnectionPool pool = new SqlProxyConnectionPool(sqlProxy);
                 poolMap.put(sqlProxy, pool);
             }
@@ -618,7 +619,7 @@ public class ConnectionManager {
             if (list == null || list.isEmpty()) {
                 return;
             }
-            for (SqlProxy sqlProxy : list) {
+            for (SqlProxy sqlProxy : new LinkedHashSet<>(list)) {
                 boolean reachable = checkReachable0(sqlProxy, null);
                 Set<RealConnection> toClose = new HashSet<>();
                 lock.lock();

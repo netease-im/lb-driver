@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
@@ -54,7 +55,7 @@ public class SqlProxyListResolver {
 
         /**
          * getProxyList
-         * @return 本次下发的 sql-proxy 列表（已排序）
+         * @return 本次下发的 sql-proxy 列表（已去重、排序）
          */
         public List<String> getProxyList() {
             return proxyList;
@@ -149,7 +150,7 @@ public class SqlProxyListResolver {
     private static List<String> sorted(Collection<String> list) {
         List<String> result = new ArrayList<>();
         if (list != null) {
-            result.addAll(list);
+            result.addAll(new LinkedHashSet<>(list));
         }
         Collections.sort(result);
         return result;

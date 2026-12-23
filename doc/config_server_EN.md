@@ -215,3 +215,11 @@ upstream xxx-lbd-config-server {
 ```
 
 * When a client does not report `ip`, config-server resolves the AZ from the source IP of the request, so nginx/nlb must forward `X-From-IP` and `X-Forwarded-For` (both already configured in the example above); `X-From-IP` is overwritten with `$remote_addr` and cannot be forged by a client, so it is the preferred source.
+
+### Duplicate proxies and MD5 compatibility
+
+Config parsing deduplicates the default list and each AZ list; assigning the same node to multiple AZs remains invalid. The response resolver also deduplicates and sorts the selected list, covering custom ConfigService implementations, AZ affinity, default fallback, and legacy clients. The driver deduplicates initialization and addition lists by host and integer port to prevent orphan pools. Remote parsing also deduplicates affinity and fallback lists while retaining server digests unchanged.
+
+main (1.1.0-SNAPSHOT) preserves its existing AZ-aware digest format: MD5 covers JSON containing policy, the matched az, and sorted data. Each request compares its freshly computed digest; the 1.0.2 one-second cache is not restored. Previously unique lists retain their pre-merge main digest. Reordering or changing duplicate multiplicity does not change the deduplicated list digest; actual node, policy, or matched AZ changes still do. A digest containing duplicates receives one code=200 refresh, followed by normal code=304 responses. Response data and md5 refer to the same deduplicated list.
+
+The 1.0.2 branch retains its sorted-list JSON digest and one-second cache, which differ from AZ-aware main; upgrading to main refreshes the old digest. Upgrading only the driver prevents orphan pools; upgrading config-server also prevents duplicate addresses from being returned. The server does not merge DNS aliases, different host names, or different port strings.

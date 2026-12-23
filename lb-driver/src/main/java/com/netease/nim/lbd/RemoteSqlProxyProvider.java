@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -592,7 +593,7 @@ public class RemoteSqlProxyProvider implements SqlProxyProvider {
             }
             String md5Response = json.get("md5").toString();
             List<String> list = (List<String>) json.get("data");
-            List<SqlProxy> newList = new ArrayList<>();
+            Set<SqlProxy> newList = new LinkedHashSet<>();
             for (String string : list) {
                 String[] split = string.split(":");
                 if (split.length != 2) {
@@ -602,7 +603,7 @@ public class RemoteSqlProxyProvider implements SqlProxyProvider {
                 newList.add(sqlProxy);
             }
             String policy = json.get(PARAM_POLICY) != null ? json.get(PARAM_POLICY).toString() : null;
-            return new FetchResponse(200, md5Response, newList, policy);
+            return new FetchResponse(200, md5Response, new ArrayList<>(newList), policy);
         } catch (Exception e) {
             logger.error("fetch sql proxy list error, configServer = {}, schema = {}, az = {}, fallback = {}",
                     configServer(), lbDriverUrl.getConfigServerSchema(), lbDriverUrl.getAz(), fallback, e);

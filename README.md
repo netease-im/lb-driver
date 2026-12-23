@@ -96,6 +96,10 @@ jdbc:mysql:lb:remote://config-server.xxx.com:8080/mydatabase?connectTimeout=5000
 config-server的部署配置，参考：[config_server](doc/config_server.md)
 
 
+## 连接池兼容性
+
+`1.0.1` 的 fatal 连接保护需要保留，但在部分 Druid、DBCP 2 版本上存在逻辑连接注销遗漏（[#9](https://github.com/netease-im/lb-driver/issues/9)）。修复位于 `1.0.2` 分支。版本影响、校验配置及跨连接池实测结果见 [Fatal 异常与连接池兼容性](doc/fatal_error.md)。
+
 ## 测试用例
 
 参考：[test_case](doc/test_case.md)

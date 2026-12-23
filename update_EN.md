@@ -1,5 +1,8 @@
-
 # 1.1.0-SNAPSHOT (2026/10/15)
+### Fixes
+* Merge the 1.0.2 lifecycle fixes: idempotent fatal-error cleanup ([#9](https://github.com/netease-im/lb-driver/issues/9)), the close/create race ([#10](https://github.com/netease-im/lb-driver/issues/10)), and duplicate-proxy orphan pools ([#11](https://github.com/netease-im/lb-driver/issues/11))
+* Deduplicate AZ responses and remote list parsing for affinity, default fallback, recovery, and legacy-client paths; preserve main's policy/az/data digest and per-request comparison, and retain server digests unchanged in the driver
+
 ### Added
 * Multi-AZ awareness for remote mode: new URL parameters `az` (local availability zone, optional; leaving it unset means config-server auto-detects the zone from the reported `ip`, which is the normal usage), `ip` (local IP, optional, overrides the auto-resolved value), `azRefreshIntervalSeconds` (default 30s) and `recoverCheckCount` (default 2)
 * The driver always reports the local `ip` (an explicit configuration wins; otherwise it is resolved once from the local address of the socket connected to config-server and cached; if resolution fails the parameter is skipped for that request, config-server falls back to the request source IP, and the resolution is retried after backing off for `azRefreshIntervalSeconds`). Reporting `ip` is not tied to whether `az` is configured: an unset `az` is exactly the auto-detection case, where inferring the zone from the request source IP is unreliable behind nginx/NLB
@@ -31,6 +34,17 @@
 * The probe pool now uses a bounded queue with `CallerRunsPolicy`: when the pool is saturated the submitting thread runs the probe itself, which keeps concurrency without letting tasks pile up in the queue until they time out and get misreported as unreachable (the policy never triggers with an unbounded queue). Nodes not collected within the wait budget are logged as "result unknown" rather than `not reachable`
 * `/monitor` reports `policy` and `azSize` in `schemaInfo` and a new `azProxyDetail` array with the reachability of each zone node; `reachable` is `1` for reachable, `0` for definitely unreachable and `-1` when the probe did not finish within the wait budget (result unknown, do not treat it as unreachable)
 * New unit tests cover configuration parsing and validation, the AZ matching priority and the response digest (36 cases in the `lb-driver-config-server` module)
+
+# 1.0.2 (Unreleased)
+### Fixes
+* Fix missed logical unregistration and physical connection accumulation when pools skip closing a fatal-broken connection based on `isClosed()` ([#9](https://github.com/netease-im/lb-driver/issues/9))
+* Preserve the 1.0.1 broken-connection protections and use idempotent unregistration to prevent duplicate counter decrements
+* Recheck closed and healthy state after acquiring the existing connection monitor, preventing physical creation after closure or an earlier creation failure without expanding the existing lock scope ([#10](https://github.com/netease-im/lb-driver/issues/10))
+* Deduplicate proxy addresses during driver initialization/node additions and config-server parsing/responses to prevent orphan pools and physical connection leaks; preserve the MD5 algorithm and cache checks. Previously unique lists retain their digest; legacy digests containing duplicates require one refresh ([#11](https://github.com/netease-im/lb-driver/issues/11))
+
+### Documentation and Validation
+* Add version-specific impact analysis and standalone checks for Druid, HikariCP, DBCP 1/2, C3P0 and Tomcat JDBC Pool; see [pool compatibility](doc/fatal_error_EN.md) for scope and limitations
+
 
 # 1.0.1 (2026/08/13)
 ### Added
