@@ -157,6 +157,50 @@ public class ConnectionManagerMultiAzTest {
     }
 
     @Test
+    public void testRuntimeAzAndFallbackNodeReplacementIsObserved() throws Exception {
+        String replacementAz = "10.0.0.3:6000";
+        String replacementFallback = "10.0.0.4:6000";
+        LBDriverUrl lbDriverUrl = url("&az=az1&recoverCheckCount=2");
+        ConnectionManager manager = new ConnectionManager(lbDriverUrl, new RemoteSqlProxyProvider(lbDriverUrl));
+        try (LBConnection inFlight = new LBConnection(manager, lbDriverUrl);
+             java.sql.Statement statement = inFlight.createStatement()) {
+            inFlight.setAutoCommit(false);
+            Assert.assertEquals(proxy(AZ_HOST_PORT), inFlight.getRealConnection().getSqlProxy());
+            configServer.setAffinityList(replacementAz);
+            awaitOnlineProxySet(manager, Collections.singleton(proxy(replacementAz)));
+            //配置摘除只影响新分配；旧事务仍能执行并提交，归还后再释放。
+            try (java.sql.ResultSet result = statement.executeQuery("select business_value")) {
+                Assert.assertTrue(result.next());
+            }
+            inFlight.commit();
+        }
+        try (LBConnection connection = new LBConnection(manager, lbDriverUrl);
+             java.sql.Statement statement = connection.createStatement();
+             java.sql.ResultSet result = statement.executeQuery("select business_value")) {
+            Assert.assertTrue(result.next());
+            Assert.assertEquals(proxy(replacementAz), connection.getRealConnection().getSqlProxy());
+        }
+
+        fakeDriver.setUnreachable(replacementAz, true);
+        fakeDriver.setEstablishedBroken(replacementAz, true);
+        RealConnection degraded = awaitProxy(manager, proxy(FALLBACK_HOST_PORT));
+        Assert.assertNotNull(degraded);
+        manager.returnConnection(degraded);
+        configServer.setFallbackList(replacementFallback);
+        awaitOnlineProxySet(manager, new HashSet<>(Arrays.asList(proxy(replacementAz), proxy(replacementFallback))));
+        RealConnection replaced = awaitProxy(manager, proxy(replacementFallback));
+        Assert.assertNotNull(replaced);
+        manager.returnConnection(replaced);
+
+        fakeDriver.setUnreachable(replacementAz, false);
+        fakeDriver.setEstablishedBroken(replacementAz, false);
+        RealConnection recovered = awaitProxy(manager, proxy(replacementAz));
+        Assert.assertNotNull(recovered);
+        manager.returnConnection(recovered);
+        awaitOnlineProxySet(manager, Collections.singleton(proxy(replacementAz)));
+    }
+
+    @Test
     public void testAffinityActiveWhenReachable() throws Exception {
         SqlProxy affinity = proxy(AZ_HOST_PORT);
         ConnectionManager manager = new ConnectionManager(url("&az=az1"), new RemoteSqlProxyProvider(url("&az=az1")));

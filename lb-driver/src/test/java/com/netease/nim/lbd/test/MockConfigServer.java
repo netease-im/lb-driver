@@ -53,12 +53,17 @@ public class MockConfigServer {
     private volatile String affinityMd5;
     private volatile String fallbackMd5;
     private volatile long fallbackDelayMillis = 0;
+    private volatile int statusCode = 200;
 
     public MockConfigServer() throws IOException {
         httpServer = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         httpServer.createContext("/fetch_sql_proxy_list", this::handle);
         httpServer.setExecutor(null);
         httpServer.start();
+    }
+
+    public void setStatusCode(int statusCode) {
+        this.statusCode = statusCode;
     }
 
     public int getPort() {
@@ -115,6 +120,11 @@ public class MockConfigServer {
         Map<String, String> params = parseQuery(exchange.getRequestURI().getRawQuery());
         Request request = new Request(params);
         requests.add(request);
+        if (statusCode != 200) {
+            exchange.sendResponseHeaders(statusCode, -1);
+            exchange.close();
+            return;
+        }
         boolean fallback = request.isFallback();
         if (fallback) {
             fallbackRequestCount.incrementAndGet();

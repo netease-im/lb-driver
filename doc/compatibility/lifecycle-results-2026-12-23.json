@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-23",
+  "scope": "real driver/provider/manager/Druid; mock HTTP configuration and simulated JDBC failures",
+  "sharedTestSha256": {
+    "lb-driver/src/test/java/com/netease/nim/lbd/RemoteConnectionLifecycleTest.java": "5965fc2c184ef015571e0cb933de1a728fab6b60e99a0f1899534f01559b91ef",
+    "lb-driver/src/test/java/com/netease/nim/lbd/TrackingJdbcDriver.java": "e6bbc6d403e5d71c15a4674ea4d229ae1ef16196bd7d11af007464227318a59a",
+    "lb-driver/src/test/java/com/netease/nim/lbd/test/MockConfigServer.java": "85f43541a1c55bcae3307ffc2bced7597c64b12aaf71bd60d4482c39150f17bf",
+    "lb-driver-druid/src/test/java/com/netease/nim/lbd/LBConnectionLifecycleTest.java": "95d1db9927cf5d2ed96893e9b4d22b55fa45fe6e100444b1a2d6b88b4849d256"
+  },
+  "versions": [
+    {
+      "version": "1.0.2-SNAPSHOT",
+      "sourceRef": "1.0.2",
+      "sourceCommit": "04401da2ddd958dd3a2665db04c28c151655882b",
+      "overlay": "identical shared test fixtures; production source unchanged",
+      "command": [
+        "mvnJDK21",
+        "clean",
+        "verify",
+        "-q"
+      ],
+      "exitCode": 0,
+      "totals": {
+        "tests": 39,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suites": [
+        {
+          "name": "com.netease.nim.lbd.ConnectionManagerDuplicateProxyTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.RealConnectionCreationTest",
+          "tests": "5",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.RemoteConnectionLifecycleTest",
+          "tests": "6",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.test.AutoAdjustQueueTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.test.LBDriverUrlTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.config.server.controller.ConfigProxyDeduplicationTest",
+          "tests": "6",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.LBConnectionLifecycleTest",
+          "tests": "14",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        }
+      ]
+    },
+    {
+      "version": "1.1.0-SNAPSHOT",
+      "sourceRef": "main",
+      "sourceCommit": "e72e2e34c755c8a2130c149fac91d54f42577152",
+      "overlay": "working-tree test additions; production source unchanged",
+      "command": [
+        "mvnJDK21",
+        "clean",
+        "verify",
+        "-q"
+      ],
+      "exitCode": 0,
+      "totals": {
+        "tests": 132,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suites": [
+        {
+          "name": "com.netease.nim.lbd.ConnectionManagerDuplicateProxyTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.ConnectionManagerMultiAzTest",
+          "tests": "13",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.ConnectionManagerReconcileTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.RealConnectionCreationTest",
+          "tests": "5",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.RemoteConnectionLifecycleTest",
+          "tests": "6",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.test.AutoAdjustQueueTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.test.ClientFeatureLevelTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.test.LBDriverUrlTest",
+          "tests": "15",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.test.LocalAddressResolverTest",
+          "tests": "2",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.test.RemoteSqlProxyProviderTest",
+          "tests": "20",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.config.server.controller.ConfigProxyDeduplicationTest",
+          "tests": "9",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.config.server.test.ConfigUtilsTest",
+          "tests": "24",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.config.server.test.SqlProxyListResolverTest",
+          "tests": "12",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        },
+        {
+          "name": "com.netease.nim.lbd.LBConnectionLifecycleTest",
+          "tests": "14",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0"
+        }
+      ]
+    }
+  ],
+  "negativeControl": {
+    "purpose": "negative control: restore pre-#9 LBConnection in an isolated 1.0.2 snapshot",
+    "sourceRef": "71ff8d7",
+    "test": "druidBusinessSqlRecoversFromProxyDisconnectWithoutLeak",
+    "exitCode": 1,
+    "tests": "1",
+    "failures": "1",
+    "errors": "0",
+    "messages": [
+      "fatal unregisters only the affected logical connection expected:<1> but was:<2>"
+    ],
+    "sourceRepository": "netease/lb-driver"
+  },
+  "limits": [
+    "No real OBProxy kill -9 or firewall packet drop",
+    "No soak/load test",
+    "No new production fixes or Maven artifact installation/deployment"
+  ],
+  "sourceRepository": "github/netease-im/lb-driver"
+}
