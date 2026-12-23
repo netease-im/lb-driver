@@ -27,7 +27,7 @@ The same shared tests exercise both versions; AZ-only functionality is verified 
 
 The suite checks business behavior, independent physical handles, logical/physical accounting, and final cleanup. Cached validation statements may pin physical connections while Druid is alive; closing the data source must still release all business resources.
 
-## GitHub 验证结果 / GitHub verification results (2026-12-23)
+## GitHub 历史快照验证 / Historical GitHub snapshot verification (2026-12-23)
 
 | 目标 / Target | 完整构建及测试 / Full verify | 共同生命周期用例 / Shared lifecycle suite |
 | --- | --- | --- |
@@ -41,6 +41,14 @@ The suite checks business behavior, independent physical handles, logical/physic
 完整计数、目标 commit、共用例 SHA-256 及反向验证结果见 [lifecycle-results-2026-12-23.json](lifecycle-results-2026-12-23.json)。本次没有重新运行历史跨连接池 280 组合矩阵。
 
 Both full builds passed with zero skipped tests. The isolated pre-#9 negative control failed on the intended logical-count assertion (expected 1, actual 2), confirming regression sensitivity. Production code was unchanged.
+
+## 1.0.2 发布候选 / 1.0.2 release candidate
+
+当前 1.0.2 分支已将版本更新为 `1.0.2`，并单独保存 10 项通用回归；不包含多 AZ 生产功能或专属测试。上表的 `1.0.2-SNAPSHOT` 是较早验证的真实构建标识，保留历史信息。
+
+正式版本号的发布候选验证：Java 8 core/Druid 33 项通过；Java 21 release profile 39 项通过（跳过 GPG 签名、不上传）。详见 [1.0.2 专属说明](lifecycle_regression_1.0.2.md) 和 [发布候选记录](lifecycle-results-1.0.2-release-candidate-2026-12-23.json)。main 继续使用 `1.1.0-SNAPSHOT`，保留多 AZ 功能与 132 项回归。
+
+The 1.0.2 branch now uses version `1.0.2` and includes the shared regressions without AZ functionality. Its release candidate passed 33 Java 8 tests and 39 release-profile tests without signing or publication. The older snapshot labels above remain historical evidence; main retains version `1.1.0-SNAPSHOT` and AZ support.
 
 ## 运行 / Run
 

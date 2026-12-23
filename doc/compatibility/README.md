@@ -10,9 +10,13 @@ These are standalone documentation fixtures. They do not add pool dependencies t
 
 The preceding 15-version Druid comparison is recorded separately in [druid-results-2026-12-22.json](druid-results-2026-12-22.json): 90 combinations, fixed at lb-driver 1.0.1, three failure paths and two sorter configurations. That earlier probe injected 20 failures and used 30 balance ticks per case; it did not run the seven-scenario cross-pool matrix.
 
-The cross-pool records distinguish:
+The current release version is `1.0.2`; its release-candidate verification is documented in [lifecycle_regression.md](lifecycle_regression.md). The historical JSON files retain their original `1.0.2-SNAPSHOT@fc6c047` build identifiers; that matrix was not rerun against the final-version candidate.
 
-- `driver`: published `1.0.1` or the fixed `1.0.2-SNAPSHOT` build.
+当前版本为 `1.0.2`，发布候选验证见 [生命周期回归](lifecycle_regression.md)。历史 JSON 保留实际测试的 `1.0.2-SNAPSHOT@fc6c047` 标识；不将历史矩阵改写为正式版本的验证结果。
+
+The historical cross-pool records distinguish:
+
+- `driver`: the published `1.0.1` artifact or the historical `1.0.2-SNAPSHOT@fc6c047` fix build.
 - `validation=sql`: explicit validation SQL. `validation=default`: no explicit test SQL; this is not a claim that every pool uses JDBC4 `isValid()`.
 - `scenario=business`: 20 business failures; `error=08` uses SQLState `08S01`, while `error=ob` uses `HY000`, code `-8001`, and `NO ALIVE DATASOURCE`. Subsequent commits must be rejected.
 - `scenario=borrow`: 20 SQL validation failures followed by 20 successful business queries.
@@ -83,3 +87,7 @@ A nonzero exit means execution failed, fault coverage was incomplete, a post-fat
 See [lifecycle_regression.md](lifecycle_regression.md) for live topology changes, proxy disconnect/timeout, Druid business-fatal recovery, resource assertions, and the runner for testing the same fixtures against 1.0.2 and 1.1.0.
 
 运行中扩缩容、节点替换、proxy 断开/超时、Druid 业务 fatal 恢复及双版本执行方式见 [生命周期回归](lifecycle_regression.md)。这组用例不计入上面的历史连接池兼容性矩阵。
+
+1.0.2 分支已单独保存通用回归，不包含多 AZ 专属测试；发布候选的 33/39 项验证与命令见 [1.0.2 回归说明](lifecycle_regression_1.0.2.md)。
+
+The 1.0.2 branch contains only the shared tests. See [1.0.2 regression details](lifecycle_regression_1.0.2.md) for its release-candidate checks and commands.

@@ -28,11 +28,13 @@ English | [简体中文](README.md)
 
 ### Dependency
 
+The dependency example below uses `1.0.2`. Multi-AZ functionality applies to main (`1.1.0-SNAPSHOT`) and is not included in `1.0.2`.
+
 ```xml
 <dependency>
     <groupId>com.netease.nim</groupId>
     <artifactId>lb-driver</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
 </dependency>
 ```
 ```

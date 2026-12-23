@@ -28,11 +28,13 @@ Load-Balance-Driver, wrapper of mysql-jdbc-driver, suitable for use in databases
 
 ### 引入
 
+下面的依赖示例使用 `1.0.2`。多 AZ 功能适用于 main 的 `1.1.0-SNAPSHOT`，不包含在 `1.0.2` 中。
+
 ```xml
 <dependency>
     <groupId>com.netease.nim</groupId>
     <artifactId>lb-driver</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
 </dependency>
 ```
 ```
