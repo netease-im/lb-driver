@@ -2,6 +2,7 @@
 ### Fixes
 * Fix missed logical unregistration and physical connection accumulation when pools skip closing a fatal-broken connection based on `isClosed()` ([#9](https://github.com/netease-im/lb-driver/issues/9))
 * Preserve the 1.0.1 broken-connection protections and use idempotent unregistration to prevent duplicate counter decrements
+* Recheck closed and healthy state after acquiring the existing connection monitor, preventing physical creation after closure or an earlier creation failure without expanding the existing lock scope ([#10](https://github.com/netease-im/lb-driver/issues/10))
 
 ### Documentation and Validation
 * Add version-specific impact analysis and standalone checks for Druid, HikariCP, DBCP 1/2, C3P0 and Tomcat JDBC Pool; see [pool compatibility](doc/fatal_error_EN.md) for scope and limitations

@@ -39,6 +39,13 @@ public class RealConnection {
         }
         synchronized (this) {
             if (physicalConnection == null) {
+                // State may have changed while this creator was waiting for the monitor.
+                if (!isHealthy) {
+                    throw lastException != null ? lastException : new SQLException("sync creating connection failed, sql-proxy = " + sqlProxy);
+                }
+                if (isClosed) {
+                    throw new SQLException("connection is closed, sql-proxy = " + sqlProxy);
+                }
                 try {
                     physicalConnection = realDriver.connect(MySqlUrlUtils.url(sqlProxy, lbDriverUrl.getSchemaName()), lbDriverUrl.getInfo());
                     return true;
